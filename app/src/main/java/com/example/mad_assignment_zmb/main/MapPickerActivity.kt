@@ -48,7 +48,7 @@ class MapPickerActivity : AppCompatActivity() {
         }
         map.overlays.add(MapEventsOverlay(receiver))
 
-        findViewById<Button>(R.id.confirmLocationButton).setOnClickListener {
+        findViewById<Button>(R.id.pickLocationButton).setOnClickListener {
             val point = selectedPoint ?: return@setOnClickListener
             val result = intent
                 .putExtra("latitude", point.latitude)

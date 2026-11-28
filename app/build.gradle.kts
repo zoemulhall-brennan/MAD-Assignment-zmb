@@ -10,7 +10,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.example.mad_assignment_zmb"
+        applicationId = "setu.mad_assignment_zmb"
         minSdk = 24
         targetSdk = 37
         versionCode = 1
