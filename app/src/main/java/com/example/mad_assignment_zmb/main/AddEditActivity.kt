@@ -120,6 +120,13 @@ class AddEditActivity : AppCompatActivity() {
         }
         findViewById<Button>(R.id.buttonLoc).setOnClickListener {
             val intent = Intent(this, MapPickerActivity::class.java)
+            val currentLat = selectedLatitude ?: xInput.text.toString().toDoubleOrNull()
+            val currentLon = selectedLongitude ?: yInput.text.toString().toDoubleOrNull()
+            // Pass the current location to the MapPickerActivity
+            if (currentLat != null && currentLon != null) {
+                intent.putExtra("latitude", currentLat)
+                intent.putExtra("longitude", currentLon)
+            }
             mapPicker.launch(intent)
         }
 
