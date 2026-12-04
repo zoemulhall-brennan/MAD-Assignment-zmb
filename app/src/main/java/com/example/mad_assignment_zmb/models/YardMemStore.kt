@@ -25,6 +25,8 @@ class YardMemStore {
             foundYard.phone_num = yard.phone_num
             foundYard.age_limit = yard.age_limit
             foundYard.select_image = yard.select_image // Update the image URI
+            foundYard.x = yard.x
+            foundYard.y = yard.y
             true
         } else {
             false

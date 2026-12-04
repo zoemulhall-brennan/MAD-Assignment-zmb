@@ -41,6 +41,13 @@ class YardAdapter (
             val noImageText: TextView =
                 itemView.findViewById(R.id.noImageText) // TextView to display "No image to display"
 
+            val xText: TextView =
+                itemView.findViewById(R.id.xText)
+
+            val yText: TextView =
+                itemView.findViewById(R.id.yText)
+
+
         }
 
         override fun onCreateViewHolder(
@@ -82,6 +89,13 @@ class YardAdapter (
 
             holder.ageLimitText.text =
                 "Age Limit for Horse-Riding Lessons: ${yard.age_limit}"
+
+            holder.xText.text =
+                "X: ${yard.x}"
+
+            holder.yText.text =
+                "Y: ${yard.y}"
+
 
             if (yard.select_image.isNotEmpty()) { // Check if there's an image URI
                 holder.yard_image.setImageURI(Uri.parse(yard.select_image)) // Display the preview on screen

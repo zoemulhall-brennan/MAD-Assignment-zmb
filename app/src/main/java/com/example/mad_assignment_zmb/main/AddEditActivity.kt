@@ -14,6 +14,7 @@ import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia
 import timber.log.Timber
 import com.example.mad_assignment_zmb.models.YardModel
+import androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult
 
 class AddEditActivity : AppCompatActivity() {
 
@@ -24,7 +25,10 @@ class AddEditActivity : AppCompatActivity() {
     private lateinit var phone_numInput: EditText
     private lateinit var age_limitInput: EditText
     private lateinit var select_imageInput: ImageView //sets the image to the selected image
-
+    private lateinit var xInput: EditText
+    private lateinit var yInput: EditText
+    private var selectedLatitude: Double? = null
+    private var selectedLongitude: Double? = null
     private var selectedImageUri: Uri? = null // stores the selected image URI
     private var editingId: Long? = null
 
@@ -48,6 +52,7 @@ class AddEditActivity : AppCompatActivity() {
             Timber.d("No media selected") // Logs the fact that no media was selected
         }
     }
+
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -73,6 +78,12 @@ class AddEditActivity : AppCompatActivity() {
         age_limitInput =
             findViewById(R.id.ageLimitInput)
 
+        xInput =
+            findViewById(R.id.xInput)
+
+        yInput =
+            findViewById(R.id.yInput)
+
         select_imageInput =
             findViewById(R.id.select_imageInput) // ImageView to display the selected image
 
@@ -96,6 +107,29 @@ class AddEditActivity : AppCompatActivity() {
 
             loadExistingYard(editingId!!)
         }
+
+        val mapPicker = registerForActivityResult(StartActivityForResult()) { result ->
+            if (result.resultCode == RESULT_OK) {
+                val data = result.data ?: return@registerForActivityResult
+                selectedLatitude = data.getDoubleExtra("latitude", 0.0)
+                selectedLongitude = data.getDoubleExtra("longitude", 0.0)
+
+                selectedLatitude?.let { xInput.setText(it.toString()) }
+                selectedLongitude?.let { yInput.setText(it.toString()) }
+            }
+        }
+        findViewById<Button>(R.id.buttonLoc).setOnClickListener {
+            val intent = Intent(this, MapPickerActivity::class.java)
+            val currentLat = selectedLatitude ?: xInput.text.toString().toDoubleOrNull()
+            val currentLon = selectedLongitude ?: yInput.text.toString().toDoubleOrNull()
+            // Pass the current location to the MapPickerActivity
+            if (currentLat != null && currentLon != null) {
+                intent.putExtra("latitude", currentLat)
+                intent.putExtra("longitude", currentLon)
+            }
+            mapPicker.launch(intent)
+        }
+
 
         select_imageButton.setOnClickListener { // Launch the photo picker when the button is clicked
             // Launch the photo picker for images only
@@ -134,6 +168,8 @@ class AddEditActivity : AppCompatActivity() {
         websitelinkInput.setText(yard.websitelink)
         phone_numInput.setText(yard.phone_num)
         age_limitInput.setText(yard.age_limit)
+        xInput.setText(yard.x.toString())
+        yInput.setText(yard.y.toString())
 
         if (yard.select_image.isNotEmpty()) { // Check if there's an image URI
             selectedImageUri = Uri.parse(yard.select_image) // Set the selected image URI to the one from the yard
@@ -148,6 +184,8 @@ class AddEditActivity : AppCompatActivity() {
         val websitelink = websitelinkInput.text.toString().trim()
         val phone_num = phone_numInput.text.toString().trim()
         val age_limit = age_limitInput.text.toString().trim()
+        val x = xInput.text.toString().toDoubleOrNull()
+        val y = yInput.text.toString().toDoubleOrNull()
 
         if (title.isEmpty()) {
             titleInput.error = "Yard name is required"
@@ -173,7 +211,9 @@ class AddEditActivity : AppCompatActivity() {
                 websitelink = websitelink,
                 phone_num = phone_num,
                 age_limit = age_limit,
-                select_image = selectedImageUri?.toString() ?: "" // Use the selected image URI
+                select_image = selectedImageUri?.toString() ?: "", // Use the selected image URI
+                x = x ?: 0.0,
+                y = y ?: 0.0
             )
 
             AppData.yards.create(yard)
@@ -196,7 +236,9 @@ class AddEditActivity : AppCompatActivity() {
                 websitelink = websitelink,
                 phone_num = phone_num,
                 age_limit = age_limit,
-                select_image = selectedImageUri?.toString() ?: "" // Use the selected image URI
+                select_image = selectedImageUri?.toString() ?: "" ,// Use the selected image URI
+                x = x ?: 0.0,
+                y = y ?: 0.0
             )
 
             AppData.yards.update(yard)
