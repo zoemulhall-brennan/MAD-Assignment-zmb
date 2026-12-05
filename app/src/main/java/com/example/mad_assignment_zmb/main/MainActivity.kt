@@ -10,9 +10,11 @@ import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import timber.log.Timber
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 
 class MainActivity : AppCompatActivity(){
     override fun onCreate(savedInstanceState: Bundle?) {
+        installSplashScreen()   // show the splash, then hand off to the app theme
 
         val preferences = getSharedPreferences("settings", Context.MODE_PRIVATE)
         val isDarkMode = preferences.getBoolean("dark_mode", false)
