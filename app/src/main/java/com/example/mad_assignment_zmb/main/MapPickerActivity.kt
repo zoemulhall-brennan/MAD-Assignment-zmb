@@ -52,7 +52,6 @@ class MapPickerActivity : AppCompatActivity() {
         map.controller.setZoom(18.0)
         map.controller.setCenter(start)
         setSelectedPoint(start)
-        showExistingMarkers()
         val receiver = object : MapEventsReceiver {
             override fun singleTapConfirmedHelper(point: GeoPoint): Boolean {
                 setSelectedPoint(point)
@@ -85,6 +84,11 @@ class MapPickerActivity : AppCompatActivity() {
                 .putExtra("longitude", point.longitude)
 
             setResult(Activity.RESULT_OK, result)
+            finish()
+        }
+
+        findViewById<Button>(R.id.cancelLocationButton).setOnClickListener {
+            setResult(Activity.RESULT_CANCELED)
             finish()
         }
     }
