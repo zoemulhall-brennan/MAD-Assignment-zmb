@@ -16,7 +16,8 @@ import timber.log.Timber
 import com.example.mad_assignment_zmb.models.YardModel
 import androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult
 
-class AddEditActivity : AppCompatActivity() {
+
+class AddEditActivity : AppCompatActivity(), AddEditContract.View {
 
     private lateinit var titleInput: EditText
     private lateinit var descriptionInput: EditText
@@ -31,6 +32,8 @@ class AddEditActivity : AppCompatActivity() {
     private var selectedLongitude: Double? = null
     private var selectedImageUri: Uri? = null // stores the selected image URI
     private var editingId: Long? = null
+
+    private lateinit var presenter: AddEditContract.Presenter
 
     // Register Photo Picker activity launcher in single-select mode
     private val pickMedia = registerForActivityResult(PickVisualMedia()) { uri ->
@@ -100,13 +103,15 @@ class AddEditActivity : AppCompatActivity() {
             intent.getLongExtra("id", -1L)
                 .takeIf { it != -1L }
 
+        presenter = AddEditPresenter(this, AppData.yards, editingId)
+
         if (editingId != null) {
 
             findViewById<TextView>(R.id.editYardView)
                 .text = "Edit Yard"
-
-            loadExistingYard(editingId!!)
         }
+
+        presenter.start()
 
         val mapPicker = registerForActivityResult(StartActivityForResult()) { result ->
             if (result.resultCode == RESULT_OK) {
@@ -137,7 +142,17 @@ class AddEditActivity : AppCompatActivity() {
         }
 
         saveButton.setOnClickListener {
-            saveYard()
+            presenter.saveYard(
+                title = titleInput.text.toString().trim(),
+                description = descriptionInput.text.toString().trim(),
+                price = priceInput.text.toString().trim(),
+                websiteLink = websitelinkInput.text.toString().trim(),
+                phoneNum = phone_numInput.text.toString().trim(),
+                ageLimit = age_limitInput.text.toString().trim(),
+                xText = xInput.text.toString(),
+                yText = yInput.text.toString(),
+                image = selectedImageUri?.toString() ?: ""
+            )
         }
 
         cancelButton.setOnClickListener {
@@ -145,22 +160,7 @@ class AddEditActivity : AppCompatActivity() {
         }
     }
 
-    private fun loadExistingYard(id: Long) {
-
-        Timber.d("Editing yard id=$id")
-
-        val yard = AppData.yards.findOne(id)
-
-        if (yard == null) {
-            Toast.makeText(
-                this,
-                "Yard not found",
-                Toast.LENGTH_SHORT
-            ).show()
-
-            finish()
-            return
-        }
+    override fun showYard(yard: YardModel) {
 
         titleInput.setText(yard.title)
         descriptionInput.setText(yard.desc)
@@ -177,79 +177,28 @@ class AddEditActivity : AppCompatActivity() {
         }
     }
 
-    private fun saveYard() {
+    override fun showTitleRequiredError() {
+        titleInput.error = "Yard name is required"
+    }
 
-        val title = titleInput.text.toString().trim()
-        val description = descriptionInput.text.toString().trim()
-        val websitelink = websitelinkInput.text.toString().trim()
-        val phone_num = phone_numInput.text.toString().trim()
-        val age_limit = age_limitInput.text.toString().trim()
-        val x = xInput.text.toString().toDoubleOrNull()
-        val y = yInput.text.toString().toDoubleOrNull()
+    override fun showInvalidPriceError() {
+        priceInput.error = "Enter a valid number"
+    }
 
-        if (title.isEmpty()) {
-            titleInput.error = "Yard name is required"
-            return
-        }
+    override fun showYardCreated() {
+        Toast.makeText(this, "Yard created", Toast.LENGTH_SHORT).show()
+    }
 
-        val price = priceInput.text.toString().toDoubleOrNull()
+    override fun showYardUpdated() {
+        Toast.makeText(this, "Yard updated", Toast.LENGTH_SHORT).show()
+    }
 
-        if (price == null) {
-            priceInput.error = "Enter a valid number"
-            return
-        }
+    override fun showYardNotFound() {
+        Toast.makeText(this, "Yard not found", Toast.LENGTH_SHORT).show()
+        finish()
+    }
 
-
-        if (editingId == null){
-
-            Timber.d("Creating new yard")
-
-            val yard = YardModel(
-                title = title,
-                desc = description,
-                price = price,
-                websitelink = websitelink,
-                phone_num = phone_num,
-                age_limit = age_limit,
-                select_image = selectedImageUri?.toString() ?: "", // Use the selected image URI
-                x = x ?: 0.0,
-                y = y ?: 0.0
-            )
-
-            AppData.yards.create(yard)
-
-            Toast.makeText(
-                this,
-                "Yard created",
-                Toast.LENGTH_SHORT
-            ).show()
-
-        } else {
-
-            Timber.d("Editing existing yard")
-
-            val yard = YardModel(
-                id = editingId!!,
-                title = title,
-                desc = description,
-                price = price,
-                websitelink = websitelink,
-                phone_num = phone_num,
-                age_limit = age_limit,
-                select_image = selectedImageUri?.toString() ?: "" ,// Use the selected image URI
-                x = x ?: 0.0,
-                y = y ?: 0.0
-            )
-
-            AppData.yards.update(yard)
-
-            Toast.makeText(
-                this,
-                "Yard updated",
-                Toast.LENGTH_SHORT
-            ).show()
-        }
-
+    override fun close() {
         finish()
     }
 }
