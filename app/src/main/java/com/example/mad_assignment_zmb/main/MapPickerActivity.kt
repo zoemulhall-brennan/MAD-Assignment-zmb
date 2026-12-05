@@ -52,7 +52,6 @@ class MapPickerActivity : AppCompatActivity() {
         map.controller.setZoom(18.0)
         map.controller.setCenter(start)
         setSelectedPoint(start)
-        showExistingMarkers()
         val receiver = object : MapEventsReceiver {
             override fun singleTapConfirmedHelper(point: GeoPoint): Boolean {
                 setSelectedPoint(point)
