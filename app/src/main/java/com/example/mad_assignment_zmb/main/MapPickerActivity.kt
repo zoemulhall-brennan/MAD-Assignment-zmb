@@ -86,6 +86,11 @@ class MapPickerActivity : AppCompatActivity() {
             setResult(Activity.RESULT_OK, result)
             finish()
         }
+
+        findViewById<Button>(R.id.cancelLocationButton).setOnClickListener {
+            setResult(Activity.RESULT_CANCELED)
+            finish()
+        }
     }
 
     private fun showMyLocation() {
