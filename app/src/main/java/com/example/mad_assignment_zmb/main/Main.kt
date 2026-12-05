@@ -2,8 +2,8 @@ package com.example.mad_assignment_zmb.main
 
 import com.example.mad_assignment_zmb.models.YardModel
 import com.example.mad_assignment_zmb.models.YardMemStore
-
-    val store = YardMemStore()
+import java.io.File
+    val store = YardMemStore(File("yards.json"))
 
     fun main() {
         println("=== EquiFind: Livery Yard & Horse Riding School Finder ===")
