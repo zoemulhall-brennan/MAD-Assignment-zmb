@@ -60,6 +60,8 @@ class MainActivity : AppCompatActivity(){
                 Intent(this, SettingsActivity::class.java)
             )
         }
+
+        AppData.initialize(this)
     }
 
 }
