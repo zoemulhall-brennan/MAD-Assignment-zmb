@@ -11,6 +11,12 @@
         android:layout_weight="1" />
 
     <Button
+        android:id="@+id/myLocationButton"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Use My Current Location" />
+
+    <Button
         android:id="@+id/pickLocationButton"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"

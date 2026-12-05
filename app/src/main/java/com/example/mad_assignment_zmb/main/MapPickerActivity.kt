@@ -11,11 +11,27 @@ import org.osmdroid.util.GeoPoint
 import org.osmdroid.views.MapView
 import org.osmdroid.views.overlay.MapEventsOverlay
 import org.osmdroid.views.overlay.Marker
+import org.osmdroid.views.overlay.mylocation.MyLocationNewOverlay
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.ContextCompat
+import android.Manifest
+import android.content.pm.PackageManager
+import org.osmdroid.views.overlay.mylocation.GpsMyLocationProvider
 
 class MapPickerActivity : AppCompatActivity() {
     private lateinit var map: MapView
     private var selectedPoint: GeoPoint? = null
     private var marker: Marker? = null
+
+    private lateinit var myLocationOverlay: MyLocationNewOverlay
+
+    private val locationPermissionRequest = registerForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { isGranted ->
+        if (isGranted) {
+            showMyLocation()
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -26,6 +42,8 @@ class MapPickerActivity : AppCompatActivity() {
         map = findViewById(R.id.map)
         map.setTileSource(TileSourceFactory.MAPNIK)
         map.setMultiTouchControls(true)
+        myLocationOverlay = MyLocationNewOverlay(GpsMyLocationProvider(this), map)
+        map.overlays.add(myLocationOverlay)
 
         val lat = intent.getDoubleExtra("latitude", 52.245954)
         val lon = intent.getDoubleExtra("longitude", -7.139539)
@@ -48,6 +66,18 @@ class MapPickerActivity : AppCompatActivity() {
         }
         map.overlays.add(MapEventsOverlay(receiver))
 
+        findViewById<Button>(R.id.myLocationButton).setOnClickListener {
+            if (ContextCompat.checkSelfPermission(
+                    this,
+                    Manifest.permission.ACCESS_FINE_LOCATION
+                ) == PackageManager.PERMISSION_GRANTED
+            ) {
+                showMyLocation()
+            } else {
+                locationPermissionRequest.launch(Manifest.permission.ACCESS_FINE_LOCATION)
+            }
+        }
+
         findViewById<Button>(R.id.pickLocationButton).setOnClickListener {
             val point = selectedPoint ?: return@setOnClickListener
             val result = intent
@@ -56,6 +86,19 @@ class MapPickerActivity : AppCompatActivity() {
 
             setResult(Activity.RESULT_OK, result)
             finish()
+        }
+    }
+
+    private fun showMyLocation() {
+        myLocationOverlay.enableMyLocation()
+        myLocationOverlay.runOnFirstFix {
+            runOnUiThread {
+                val point = myLocationOverlay.myLocation
+                if (point != null) {
+                    map.controller.animateTo(point)
+                    setSelectedPoint(point)
+                }
+            }
         }
     }
 
@@ -80,6 +123,9 @@ class MapPickerActivity : AppCompatActivity() {
     }
 
     override fun onPause() {
+        if (this::myLocationOverlay.isInitialized) {
+            myLocationOverlay.disableMyLocation()
+        }
         map.onPause()
         super.onPause()
     }
