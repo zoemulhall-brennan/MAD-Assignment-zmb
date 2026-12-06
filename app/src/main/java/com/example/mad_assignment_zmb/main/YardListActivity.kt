@@ -11,11 +11,14 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import timber.log.Timber
 import com.example.mad_assignment_zmb.models.YardModel
+import com.google.firebase.firestore.FirebaseFirestore
 
 class YardListActivity : AppCompatActivity() {
     private lateinit var recyclerView: RecyclerView
     private lateinit var adapter: YardAdapter
     private lateinit var searchInput: EditText
+    private val db = FirebaseFirestore.getInstance()
+    private var allYards = listOf<YardModel>()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -26,7 +29,7 @@ class YardListActivity : AppCompatActivity() {
             findViewById(R.id.yardRecyclerView)
 
         adapter = YardAdapter(
-            yards = AppData.yards.findAll(),
+            yards = emptyList(),
 
             listener = object : OnYardListener {
                 override fun onYardClick(yard: YardModel) {
@@ -59,12 +62,23 @@ class YardListActivity : AppCompatActivity() {
                 Intent(this, MainActivity::class.java)
             )
         }
+
+        db.collection("yards").addSnapshotListener { snapshot, error ->
+            if (error != null) {
+                Timber.e(error, "Error listening for yards")
+                return@addSnapshotListener
+            }
+            if (snapshot != null) {
+                allYards = snapshot.toObjects(YardModel::class.java)
+                performFilter()
+            }
+        }
     }
 
     private fun performFilter() {
         val query = searchInput.text.toString().trim()
 
-        val filteredList = AppData.yards.findAll().filter { yard ->
+        val filteredList = allYards.filter { yard ->
             query.isEmpty() ||
                     yard.id.toString().contains(query, ignoreCase = true) ||
                     yard.title.contains(query, ignoreCase = true) ||
@@ -73,17 +87,6 @@ class YardListActivity : AppCompatActivity() {
         }
 
         adapter.updateYards(filteredList)
-    }
-
-    override fun onResume() {
-        super.onResume()
-
-        if (::adapter.isInitialized) {
-
-            adapter.updateYards(
-                AppData.yards.findAll()
-            )
-        }
     }
 
     private fun editYard(yard: YardModel) {
