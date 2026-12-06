@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
-    android:layout_height="wrap_content"
+    android:layout_height="match_parent"
     android:orientation="vertical"
     android:scrollbarSize="15dp"
     android:scrollbarThumbVertical="@color/material_dynamic_neutral40">
@@ -10,8 +10,7 @@
         android:id="@+id/yardListTitle"
         style="@style/HeaderTitle"
         android:layout_width="match_parent"
-        android:layout_height="100dp"
-        android:layout_weight="1"
+        android:layout_height="wrap_content"
         android:paddingTop="50dp"
         android:text="Yard List"
         android:textAlignment="center"
@@ -30,7 +29,7 @@
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/yardRecyclerView"
         android:layout_width="match_parent"
-        android:layout_height="650dp"
+        android:layout_height="0dp"
         android:layout_weight="1"
         android:fadeScrollbars="false"
         android:scrollbarSize="15dp"
