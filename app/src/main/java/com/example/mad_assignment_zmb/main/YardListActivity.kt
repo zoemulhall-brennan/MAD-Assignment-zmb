@@ -116,11 +116,7 @@ class YardListActivity : AppCompatActivity() {
 
         Timber.d("Deleting yard id=${yard.id}, title=${yard.title}")
 
-        AppData.yards.delete(yard.id)
-
-        adapter.updateYards(
-            AppData.yards.findAll()
-        )
+        db.collection("yards").document(yard.id.toString()).delete()
     }
 
 }

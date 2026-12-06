@@ -103,7 +103,7 @@ class AddEditActivity : AppCompatActivity(), AddEditContract.View {
             intent.getLongExtra("id", -1L)
                 .takeIf { it != -1L }
 
-        presenter = AddEditPresenter(this, AppData.yards, editingId)
+        presenter = AddEditPresenter(this, editingId)
 
         if (editingId != null) {
 
